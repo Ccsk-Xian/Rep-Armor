@@ -417,7 +417,7 @@ class Rep_bn(nn.Module):
             for k, r in zip(self.kernel_sizes, self.dilates):
                 self.__setattr__('dil_conv_k{}_{}'.format(k, r),
                                  nn.Conv2d(in_channels=inchannels, out_channels=outchannels, kernel_size=k, stride=stride,
-                                           padding=(r * (k - 1) + 1) // 2, dilation=r, groups=group,
+                                           padding=0, dilation=r, groups=group,
                                            bias=bias)
                                            )
                 self.__setattr__('dil_bn_k{}_{}'.format(k, r), nn.BatchNorm2d(outchannels))
@@ -427,7 +427,7 @@ class Rep_bn(nn.Module):
 
     def forward(self, x):
         if not hasattr(self, 'origin_bn'):      # deploy mode
-            return self.lk_origin(x)/math.sqrt(len(self.kernel_sizes))
+            return self.lk_origin(x)
         out = self.origin_1x1(self.origin_bn(self.lk_origin(x)))
 
         for k, r in zip(self.kernel_sizes, self.dilates):
@@ -435,7 +435,10 @@ class Rep_bn(nn.Module):
             bn = self.__getattr__('dil_bn_k{}_{}'.format(k, r))
             inner_conv1 = self.__getattr__('conv_one{}_{}'.format(k, r))
 
-            out = out +bn(conv(inner_conv1(x)))
+            padding = r * (k - 1) // 2
+            # Pad before RepTower so the later convolution sees its bias in the border.
+            padded_input = F.pad(x, (padding,) * 4)
+            out = out + bn(conv(inner_conv1(padded_input)))
 
         return out/math.sqrt(len(self.kernel_sizes))
 
@@ -458,8 +461,9 @@ class Rep_bn(nn.Module):
             merged_conv = nn.Conv2d(origin_k.size(0), origin_k.size(0), origin_k.size(2), stride=1,
                                     padding=origin_k.size(2)//2, dilation=1, groups=1, bias=True,
                                     )
-            merged_conv.weight.data = origin_k
-            merged_conv.bias.data = origin_b
+            divisor = math.sqrt(len(self.kernel_sizes))
+            merged_conv.weight.data = origin_k / divisor
+            merged_conv.bias.data = origin_b / divisor
             self.lk_origin = merged_conv
             self.__delattr__('origin_bn')
             self.__delattr__('origin_1x1')
@@ -754,6 +758,18 @@ class MobileNetV2(nn.Module):
                 input_channel = output_channel
             self.blocks.append(nn.Sequential(*layers))
 
+        # for stage_idx, (t, c, n, s, count) in enumerate(self.interverted_residual_setting):
+        #     output_channel = int(c * width_mult)
+        #     layers = []
+        #     for block_idx in range(n):
+        #         stride = s if block_idx == 0 else 1
+        #         expand_ratio = 3 if (stage_idx, block_idx) == (1, 0) else t
+        #         layers.append(
+        #             InvertedResidual(input_channel, output_channel, stride, expand_ratio, count)
+        #         )
+        #         input_channel = output_channel
+        #     self.blocks.append(nn.Sequential(*layers))
+
         # self.last_channel = int(1280 * width_mult) if width_mult > 1.0 else int(c*width_mult)*4
 
         self.classifier = Classfier(output_channel, feature_dim)
@@ -893,4 +909,3 @@ if __name__ == '__main__':
         print(output1[1:10])
         print(output2[1:10])
         
-
