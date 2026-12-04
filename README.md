@@ -13,6 +13,11 @@ After training, use eval_onnx.py to merge temporary structures of Rep-Armor into
 # Transforming
 Utilizing tt.py to transform models into tf-lite version with 8-bit quantization. Notably, if you wanna use validation function on STM32CubeXM or STM32CubeIDE to verify the operation of models on specific MUC, the type of output should be tf.float32. More information please reference on [here](https://github.com/STMicroelectronics/stm32ai-modelzoo-services/blob/main/image_classification/deployment/README_STM32H7.md). Notably, we have provided critical file for X-CUBE-AI and TinyEngine for deploying tiny models, respectively. (in each folder)
 
+Modified:
+python rewrite_layout.py final_best.tflite final_best_nhwc.tflite
+
+Redundant transposes between NHWC and NCHW increase the activation memory required for deployment on the STM32H7A3. To eliminate these transposes, we use rewrite_layout.py to rewrite the quantized model so that the intervening operations remain in NHWC. Under identical code-generation settings, this rewrite eliminates all 55 transpose operators in the deployed graph and reduces the activation buffer about 38% reduction).
+
 # Deployment
 We recommend deploying models on MCUs with [X-CUBE-AI](https://www.st.com/en/embedded-software/x-cube-ai.html) and [TinyEngine](https://github.com/mit-han-lab/tinyengine) . X-CUBE-AI is STMicroelectronics’ official AI library for the STM32 family, while TinyEngine—developed by Professor Song Han’s team—is a TinyML inference engine whose patch-based execution and depth-wise-convolution optimizations help avoid peak-memory overflow. Below, we provide example workflows for both libraries.
 
