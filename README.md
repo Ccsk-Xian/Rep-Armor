@@ -24,16 +24,23 @@ Modified:Redundant transposes between NHWC and NCHW increase the activation memo
 We recommend deploying models on MCUs with [X-CUBE-AI](https://www.st.com/en/embedded-software/x-cube-ai.html) and [TinyEngine](https://github.com/mit-han-lab/tinyengine) . X-CUBE-AI is STMicroelectronics’ official AI library for the STM32 family, while TinyEngine—developed by Professor Song Han’s team—is a TinyML inference engine whose patch-based execution and depth-wise-convolution optimizations help avoid peak-memory overflow. Below, we provide example workflows for both libraries.
 
 
-# Test on board
+# Test on board 
+Download and flash Keil (.hex files) on STEM32H7A3
+
 Utilizing export_board_dataset.py to process test dataset and save files in tour output path:
+
     python export_board_dataset.py --dataset miniImage --split val \
   --model final_best_nhwc.tflite --limit 0 --output mini_test_uart
+  
 You can use 
+
     python -m serial.tools.list_ports -v
+    
 to identify the COM number of your board, like COM3, and use
     
-python "your path\upload_board_dataset.py" --port COM3 --data "your path\mini_test_uart" --output "your path\board_test_all"
-to get the test results. The log including Top-1 accuracy will be exhibited per 10 pictures.
-the 
+    python "your path\upload_board_dataset.py" --port COM3 --data "your path\mini_test_uart" --output "your path\board_test_all"
+
+to get the test results. The log including Top-1 accuracy will be exhibited per 10 pictures. 
+
 If you have any questions, please contact us at ccsk1wsl@stu.xupt.edu.cn.
 
