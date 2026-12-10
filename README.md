@@ -22,7 +22,7 @@ Modified:Redundant transposes between NHWC and NCHW increase the activation memo
 
 # Deployment
 We recommend deploying models on MCUs with [X-CUBE-AI](https://www.st.com/en/embedded-software/x-cube-ai.html) and [TinyEngine](https://github.com/mit-han-lab/tinyengine) . X-CUBE-AI is STMicroelectronics’ official AI library for the STM32 family, while TinyEngine—developed by Professor Song Han’s team—is a TinyML inference engine whose patch-based execution and depth-wise-convolution optimizations help avoid peak-memory overflow. Below, we provide example workflows for both libraries.
-
+Modified: We have added a new MCU deployment on ESP32-S3 as shown in the file Esp32.
 
 # Test on board 
 Download and flash Keil (.hex files) on STEM32H7A3
