@@ -10,7 +10,7 @@ After training, use eval_onnx.py to merge temporary structures of Rep-Armor into
 
     python eval_onnx.py  --model finalNet --arch_name MobileNetV2 --trial 66 --dataset miniImage --cuda 0 --weights /root/distill/path/teacher_model/finalNet_miniImage_lr_0.01_decay_0.0005_trial_66/finalNet_best.pth
 
-Modified: We revised TaskOL’s padding and fusion logic to correct output discrepancies at feature-map boundaries.
+Modified: We merged the div factors into merge function to reduce lantency and revised TaskOL’s padding and fusion logic to correct output discrepancies at feature-map boundaries.
 # Transforming
 Utilizing tt.py to transform models into tf-lite version with 8-bit quantization. Notably, if you wanna use validation function on STM32CubeXM or STM32CubeIDE to verify the operation of models on specific MUC, the type of output should be tf.float32. More information please reference on [here](https://github.com/STMicroelectronics/stm32ai-modelzoo-services/blob/main/image_classification/deployment/README_STM32H7.md). Notably, we have provided critical file for X-CUBE-AI and TinyEngine for deploying tiny models, respectively. (in each folder)
 
