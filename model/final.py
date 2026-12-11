@@ -505,6 +505,7 @@ def conv_bn_rep(in_channels, out_channels, kernel_size, stride, padding, groups=
 
 
 class RepVGGBlock(nn.Module):
+    _RECOVERY_BRANCHES = 5
 
     def __init__(self, in_channels, out_channels, kernel_size,
                  stride=1, padding=0, dilation=1, groups=1, padding_mode='zeros', deploy=False, use_se=False,use_act=True,use_bn=True,use_identity=True,count=True):
@@ -544,11 +545,12 @@ class RepVGGBlock(nn.Module):
 
     def forward(self, inputs):
         if hasattr(self, 'rbr_reparam'):
-            return self.nonlinearity(self.se(self.rbr_reparam(inputs)/5))
+            return self.nonlinearity(self.se(self.rbr_reparam(inputs)))
 
 
-        return self.nonlinearity(self.se((self.rbr_dense(inputs)+self.rbr_dense_2(inputs)+self.rbr_dense_3(inputs)+self.rbr_dense_4(inputs)+self.rbr_dense_5(inputs))/5))
+        return self.nonlinearity(self.se((self.rbr_dense(inputs)+self.rbr_dense_2(inputs)+self.rbr_dense_3(inputs)+self.rbr_dense_4(inputs)+self.rbr_dense_5(inputs))/self._RECOVERY_BRANCHES))
 
+    @torch.no_grad()
     def merge_recovery(self):
         if not self.deploy:
 
@@ -556,7 +558,7 @@ class RepVGGBlock(nn.Module):
             self.rbr_dense[-1].merge_reptower()
             # origin_k, origin_b = transIII_1x1_kxk(origin_k,origin_b,self.rbr_dense[-1].rbr_reparam.weight,self.rbr_dense[-1].rbr_reparam.bias,self.rbr_dense[0].groups)
             origin_k, origin_b = transIII_kxk_1x1(origin_k,origin_b,self.rbr_dense[-1].rbr_reparam.weight,self.rbr_dense[-1].rbr_reparam.bias,self.rbr_dense[0].groups)
-            for i in range (2,6):
+            for i in range(2, self._RECOVERY_BRANCHES + 1):
                 branch = self.__getattr__('rbr_dense_{}'.format(i))
                 # print(type(branch[-1]))
                 # if branch[-1] is nn.Sequential:
@@ -574,10 +576,11 @@ class RepVGGBlock(nn.Module):
                                      kernel_size=self.rbr_dense[0].kernel_size, stride=self.rbr_dense[0].stride,
                                      padding=self.rbr_dense[0].kernel_size[0]//2, dilation=1, groups=self.rbr_dense[0].groups, bias=True)
             
-            self.rbr_reparam.weight.data = origin_k
-            self.rbr_reparam.bias.data = origin_b
+            # Fold the branch average before SE and activation, not into the runtime graph.
+            self.rbr_reparam.weight.data = origin_k / self._RECOVERY_BRANCHES
+            self.rbr_reparam.bias.data = origin_b / self._RECOVERY_BRANCHES
             self.__delattr__('rbr_dense')
-            for i in range (2,6):
+            for i in range(2, self._RECOVERY_BRANCHES + 1):
                 self.__delattr__('rbr_dense_{}'.format(i))
 
             self.deploy = True
@@ -648,23 +651,7 @@ class RepVGGBlock(nn.Module):
         return kernel * t, beta - running_mean * gamma / std
 
     def switch_to_deploy(self):
-        if hasattr(self, 'rbr_reparam'):
-            return
-        kernel, bias = self.get_equivalent_kernel_bias()
-        self.rbr_reparam = nn.Conv2d(in_channels=self.rbr_dense.conv.in_channels, out_channels=self.rbr_dense.conv.out_channels,
-                                     kernel_size=self.rbr_dense.conv.kernel_size, stride=self.rbr_dense.conv.stride,
-                                     padding=self.rbr_dense.conv.padding, dilation=self.rbr_dense.conv.dilation, groups=self.rbr_dense.conv.groups, bias=True)
-        
-        
-        self.rbr_reparam.weight.data = kernel
-        self.rbr_reparam.bias.data = bias
-        self.__delattr__('rbr_dense')
-        self.__delattr__('rbr_1x1')
-        if hasattr(self, 'rbr_identity'):
-            self.__delattr__('rbr_identity')
-        if hasattr(self, 'id_tensor'):
-            self.__delattr__('id_tensor')
-        self.deploy = True
+        self.merge_recovery()
 
 
 
@@ -758,17 +745,7 @@ class MobileNetV2(nn.Module):
                 input_channel = output_channel
             self.blocks.append(nn.Sequential(*layers))
 
-        # for stage_idx, (t, c, n, s, count) in enumerate(self.interverted_residual_setting):
-        #     output_channel = int(c * width_mult)
-        #     layers = []
-        #     for block_idx in range(n):
-        #         stride = s if block_idx == 0 else 1
-        #         expand_ratio = 3 if (stage_idx, block_idx) == (1, 0) else t
-        #         layers.append(
-        #             InvertedResidual(input_channel, output_channel, stride, expand_ratio, count)
-        #         )
-        #         input_channel = output_channel
-        #     self.blocks.append(nn.Sequential(*layers))
+
 
         # self.last_channel = int(1280 * width_mult) if width_mult > 1.0 else int(c*width_mult)*4
 
