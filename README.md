@@ -1,5 +1,9 @@
 # Rep-Armor
 The repository for public paper Rep-Armor: Free launch for the tiny lightweight models
+
+# Data
+Reader can construct Mini-ImageNet in /data with image-id and label based on ImageNet. If you wanna Mini-ImageNet directily, please contact us through e-mail at bottom. 
+
 # Training
 For training models with Rep-Armor, please reference on the structure of MobileNetV2 on final.py in folder of model.
 
