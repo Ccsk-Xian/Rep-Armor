@@ -186,6 +186,7 @@ def parse_option():
     # optimization
     parser.add_argument('--learning_rate', type=float, default=0.05, help='learning rate')
     parser.add_argument('--lr_decay_epochs', type=str, default='150,180,210', help='where to decay lr, can be a list')
+    # parser.add_argument('--lr_decay_epochs', type=str, default='50,60,70', help='where to decay lr, can be a list')
     parser.add_argument('--lr_decay_rate', type=float, default=0.1, help='decay rate for learning rate')
     parser.add_argument('--weight_decay', type=float, default=5e-4, help='weight decay')
     parser.add_argument('--momentum', type=float, default=0.9, help='momentum')
@@ -211,10 +212,11 @@ def parse_option():
                                    'mobile_half_1_1_8_1','mobile_half_1_1_8_2','mobile_half_6_1_1_1','mobile_half_6_1_1_2','mobile_half_6_1_2_1','mobile_half_1_1_12_1','mobile_half_1_1_8_3','mobile_half_6_1_1_2_1','mobile_half_1_1_5_1','mobile_half_1_1_5_2','mobile_half_1_1_5_3','mobile_half_1_1_5_4','mobile_half_1_1_5_3_1',
                                    'mobile_half_1_2_2_1','mobile_half_1_2_1_1','mobile_half_7_1_1','mobile_half_7_1_2','mobile_half_7_1_1_1','mobile_half_7_1_2_1','mobile_half_1_1_1_2','mobile_half_5_1_1_1','mobile_half_5_1_1_2','mobile_half_1_1_8_4','mobile_half_1_1_8_5','mobile_half_1_1_8_6','mobile_half_1_1_8_7',
                                    'mobilemetanet','mobilemetanet_1','mobilemetanet_2','mobile_half_3_1_2','RepTinynet','RepTinynet1','RepTinynet2','RepTinynet3','RepTinynet4','RepTinynet5','RepTinynet6','RepTinynet7','RepTinynet8','RepTinynet9','RepTinynet10','RepTinynet11','RepTinynet12','RepTinynet13','mcunetlike','RepTinynet14','RepTinynet15','RepTinynet16','RepTinynet17',
-                                   'mobile_half_5_1_1_3','mobile_half_class','mobile_half_class_2','mobile_half_class_3','RepTinynet18','RepTinynet19','RepTinynet20','RepTinynet21','RepTinynet22','RepTinynet23','mobile_half_5_1_1_4','RepTinynet24','RepTinynet25','repvggnet','McuNetv1','ContrastNet1','ContrastNet2','ContrastNet3','ContrastNet12','ContrastNet11','ContrastNet10','ContrastNet9','ContrastNet8','finalNet','ResNet50','ResNet18','squeezenet1','expand'])
+                                   'mobile_half_5_1_1_3','netboost','mobile_half_class','mobile_half_class_2','mobile_half_class_3','RepTinynet18','RepTinynet19','RepTinynet20','RepTinynet21','RepTinynet22','RepTinynet23','mobile_half_5_1_1_4','RepTinynet24','RepTinynet25','repvggnet','McuNetv1','ContrastNet1','ContrastNet2','ContrastNet3','ContrastNet12','ContrastNet11','ContrastNet10','ContrastNet9','ContrastNet8','finalNet','ResNet50','ResNet18','squeezenet1','expand'])
     parser.add_argument('--dataset', type=str, default='miniImage', choices=['cifar100','miniImage'], help='dataset')
 
     parser.add_argument('-t', '--trial', type=int, default=0, help='the experiment id')
+    parser.add_argument('--seed', type=int, default=970203, help='seed')
     parser.add_argument('-cuda', '--cuda', type=str, default='0', help='the cuda number')
     parser.add_argument('--arch_name', type=str, default='mobile_vit_tiny_likevitpp',
                         help='log name')
@@ -239,7 +241,7 @@ def parse_option():
                                    'mobile_half_1_1_8_1','mobile_half_1_1_8_2','mobile_half_6_1_1_1','mobile_half_6_1_1_2','mobile_half_6_1_2_1','mobile_half_1_1_8_3','mobile_half_6_1_1_2_1','mobile_half_1_1_5_1','mobile_half_1_1_5_2','mobile_half_1_1_5_3','mobile_half_1_1_5_4','mobile_half_1_1_5_3_1',
                                    'mobile_half_1_2_2_1','mobile_half_1_2_1_1','mobile_half_7_1_1','mobile_half_7_1_2','mobile_half_7_1_1_1','mobile_half_7_1_2_1','mobile_half_1_1_1_2','mobile_half_5_1_1_1','mobile_half_5_1_1_2','mobile_half_1_1_8_4','mobile_half_1_1_8_5','mobile_half_1_1_8_6','mobile_half_1_1_8_7',
                                    'mobilemetanet','mobilemetanet_1','mobilemetanet_2','mobile_half_3_1_2','RepTinynet','RepTinynet1','RepTinynet2','RepTinynet3','RepTinynet4','RepTinynet5','RepTinynet6','RepTinynet7','RepTinynet8','RepTinynet9','RepTinynet10','RepTinynet11','RepTinynet12','RepTinynet13','RepTinynet14','RepTinynet15','mcunetlike','RepTinynet16','RepTinynet17',
-                                   'mobile_half_5_1_1_3','mobile_half_class','mobile_half_class_2','mobile_half_class_3','RepTinynet18','RepTinynet19','RepTinynet20','RepTinynet21','RepTinynet22','RepTinynet23','mobile_half_5_1_1_4','RepTinynet24','RepTinynet25','repvggnet','McuNetv1','ContrastNet1','ContrastNet2','ContrastNet3','ContrastNet12','ContrastNet11','ContrastNet10','ContrastNet9','ContrastNet8','finalNet','squeezenet1','expand']:
+                                   'mobile_half_5_1_1_3','netboost','mobile_half_class','mobile_half_class_2','mobile_half_class_3','RepTinynet18','RepTinynet19','RepTinynet20','RepTinynet21','RepTinynet22','RepTinynet23','mobile_half_5_1_1_4','RepTinynet24','RepTinynet25','repvggnet','McuNetv1','ContrastNet1','ContrastNet2','ContrastNet3','ContrastNet12','ContrastNet11','ContrastNet10','ContrastNet9','ContrastNet8','finalNet','squeezenet1','expand']:
         opt.learning_rate = 0.01
 
     # set the path according to the environment
@@ -270,11 +272,12 @@ def parse_option():
 
 import random
 def main():
+    opt = parse_option()
     # np.random.seed(970203)
     # torch.manual_seed(970203)
     # torch.cuda.manual_seed_all(970203) #所有GPU
     # torch.cuda.manual_seed(970203)     # 当前GPU
-    seed = 970203
+    seed = opt.seed
     g = torch.Generator()
     g.manual_seed(seed)
     os.environ['PYTHONHASHSEED']=str(seed)
@@ -291,7 +294,7 @@ def main():
     torch.use_deterministic_algorithms(True,warn_only=True)
     best_acc = 0
     start_epochs = 1
-    opt = parse_option()
+    
     device = torch.device("cuda:"+opt.cuda if torch.cuda.is_available() else "cpu")
     
     
@@ -316,7 +319,8 @@ def main():
     # model.classifier.out_features = n_cls
     model = model_dict[opt.model](num_classes=n_cls)
 
-    
+    # import torchvision
+    # model = torchvision.models.resnet18(num_classes=100)
 
     # optimizer
     optimizer = optim.SGD(model.parameters(),
