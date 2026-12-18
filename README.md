@@ -1,5 +1,5 @@
 # Rep-Armor
-The repository for public paper Rep-Armor: Free launch for the tiny lightweight models
+The repository for public paper Rep-Armor:  Role-Aware Structural Re-parameterization for the tiny lightweight models. The reference deployment environment on PC is shown in requirements.txt
 
 # Data
 Reader can construct Mini-ImageNet in /data with image-id and label based on ImageNet. If you wanna Mini-ImageNet directily, please contact us through e-mail at bottom. 
